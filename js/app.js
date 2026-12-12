@@ -1,7 +1,7 @@
 /* Stata Clock gezinsapp in iOS-stijl: Klok, Gezin, Ik (+ eigen locaties), Instellingen (beheerder), Systeem. */
 (function () {
   "use strict";
-  const VERSION = "1.5.1";
+  const VERSION = "1.5.2";
   const CFG_KEY = "stataclock.cfg";
   const F = window.SCFace;
   const DURATIONS = [[1, "1 u"], [2, "2 u"], [4, "4 u"], [8, "8 u"], [24, "1 d"], [72, "3 d"]];
@@ -9,11 +9,21 @@
   const TINT = { home: "#34c759", family: "#30b0c7", gym: "#a2845e", work: "#5856d6", school: "#007aff",
     hospital: "#ff3b30", lost: "#8e8e93", airport: "#32ade6", abroad: "#af52de", transit: "#ff9500",
     out: "#ffcc00", friends: "#ff2d55" };
+  // Tandwiel zoals het iOS-symbool voor Instellingen (8 tanden).
+  function gear() {
+    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return (14 + r * Math.cos(a)).toFixed(2) + " " + (14 + r * Math.sin(a)).toFixed(2); };
+    let d = "";
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45;
+      d += (i ? " L" : "M") + pt(a - 15, 8.4) + " L" + pt(a - 8, 11) + " L" + pt(a + 8, 11) + " L" + pt(a + 15, 8.4);
+    }
+    return d + " Z";
+  }
   const TABS = [
     ["klok", "Klok", '<rect x="4" y="4" width="20" height="20" rx="5.5"/><path d="M14 14V8.5M14 14l4.6 2.7"/>'],
     ["gezin", "Gezin", '<circle cx="10.5" cy="9.5" r="3.6"/><path d="M3.5 22c.4-4 3.3-6.3 7-6.3s6.6 2.3 7 6.3"/><circle cx="19.3" cy="10.6" r="2.8"/><path d="M18.6 15.8c3.1-.1 5.5 1.9 5.9 5.4"/>'],
     ["ik", "Ik", '<circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="11.5" r="3.6"/><path d="M7.4 21.8c1.4-2.6 3.9-3.9 6.6-3.9s5.2 1.3 6.6 3.9"/>'],
-    ["instellingen", "Instellingen", '<circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v3M14 21.5v3M3.5 14h3M21.5 14h3M6.6 6.6l2.1 2.1M19.3 19.3l2.1 2.1M6.6 21.4l2.1-2.1M19.3 8.7l2.1-2.1"/><circle cx="14" cy="14" r="7.4"/>', true],
+    ["instellingen", "Instellingen", '<path d="' + gear() + '"/><circle cx="14" cy="14" r="3.6"/>', true],
     ["systeem", "Systeem", '<circle cx="14" cy="14" r="10.5"/><path d="M14 12.6v6.4"/><circle cx="14" cy="9" r=".9" fill="currentColor"/>'],
   ];
   const UI = {
@@ -23,7 +33,8 @@
     err: '<svg viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="10"/><path d="M10 5.5v5.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.3" fill="#fff"/></svg>',
     moon: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z"/></svg>',
     play: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4.2v11.6L15.6 10Z"/></svg>',
-    wrench: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 16 10.3 9.7M12.6 3.4a3.6 3.6 0 0 0 4 4l-2.2 2.2-4-4Z"/></svg>',
+    wrench: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.2"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M10 1.8v3M10 15.2v3M1.8 10h3M15.2 10h3"/></svg>',
+    pin: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 18.2s-5.6-5.4-5.6-9.6a5.6 5.6 0 0 1 11.2 0c0 4.2-5.6 9.6-5.6 9.6Z"/><circle cx="10" cy="8.6" r="2"/></svg>',
     flask: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h4M8.6 3v5L4 16a1.2 1.2 0 0 0 1 1.8h10A1.2 1.2 0 0 0 16 16l-4.6-8V3"/></svg>',
     phone: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5.5" y="2" width="9" height="16" rx="2.2"/><path d="M8.6 15h2.8" stroke-linecap="round"/></svg>',
     lock: '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="7" y="15" width="20" height="14" rx="3.5"/><path d="M11.5 15v-4a5.5 5.5 0 0 1 11 0v4"/></svg>',
@@ -300,7 +311,7 @@
         `<div class="cell person-inset">${avatar(p)}<div class="body"><div class="title">${h(first(p))}</div><div class="sub">Wijzer ${p.hand}</div></div>${sw("hand_" + p.person, p.enabled)}</div>`),
         "Een uitgezette wijzer krijgt nooit meer stroom en mag je fysiek afnemen.") +
       section("Beheer", [
-        `<button class="cell icon-inset" data-sub="locaties">${tile("home")}<div class="body"><div class="title">Alle locaties</div><div class="sub">Gedeelde plekken en die van elk gezinslid</div></div>${UI.chev}</button>`,
+        `<button class="cell icon-inset" data-sub="locaties"><span class="tile" style="background:#007aff">${UI.pin}</span><div class="body"><div class="title">Alle locaties</div><div class="sub">Gedeelde plekken en die van elk gezinslid</div></div>${UI.chev}</button>`,
         `<button class="cell icon-inset" data-sub="iphones"><span class="tile" style="background:#34c759">${UI.phone}</span><div class="body"><div class="title">iPhones koppelen</div><div class="sub">OwnTracks en de gezinsapp instellen</div></div>${UI.chev}</button>`,
         `<button class="cell icon-inset" data-sub="kalibratie"><span class="tile" style="background:#ff9500">${UI.wrench}</span><div class="body"><div class="title">Kalibratie</div><div class="sub">${state.clock.calibrating ? "Bezig" : "Wijzers precies op hun icoon zetten"}</div></div>${UI.chev}</button>`,
       ]) +
@@ -507,8 +518,7 @@
   }
   function bindPlaces(root) {
     for (const b of root.querySelectorAll("[data-place]")) b.onclick = () => openPlace(b.dataset.place);
-    const add = root.querySelector("[data-newplace]");
-    if (add) add.onclick = () => openPlace(null, add.dataset.newplace || null);
+    for (const add of root.querySelectorAll("[data-newplace]")) add.onclick = () => openPlace(null, add.dataset.newplace || null);
   }
 
   // Deel van het scherm "Ik"
@@ -527,9 +537,12 @@
         .concat([`<button class="cell action${full ? " disabled" : ""}" data-newplace="">Locatie toevoegen</button>`]),
       full ? `Je hebt het maximum van ${places.max_own} locaties bereikt.` :
         "Bijvoorbeeld het zwembad als Sport. Alleen jij en de beheerder zien je locaties; de rest van het gezin ziet enkel je status.");
-    if (shared.length) {
-      html += section("Gedeelde plekken", shared.map((z) =>
-        placeRow(z, z.own_label ? "Voor jou: " + F.LABELS[z.own_label] : F.LABELS[z.mine], z.mine)),
+    if (shared.length || isAdmin()) {
+      const rows = shared.map((z) =>
+        placeRow(z, z.own_label ? "Voor jou: " + F.LABELS[z.own_label] : F.LABELS[z.mine], z.mine));
+      if (isAdmin()) rows.push(`<button class="cell action" data-newplace="*">Gedeelde plek toevoegen</button>`);
+      html += section("Gedeelde plekken", rows, isAdmin() ?
+        "Een gedeelde plek telt voor het hele gezin of voor wie je kiest. Elke plek kan je openen om de status te zien of aan te passen." :
         "Je kan kiezen wat een gedeelde plek voor jou betekent. De plek zelf past de beheerder aan.");
     }
     return html;
@@ -544,7 +557,7 @@
       const auto = (z) => ["hospital", "airport"].includes((z.labels || {})["*"]);
       const shared = places.zones.filter((z) => !z.personal && !auto(z));
       const special = places.zones.filter((z) => !z.personal && auto(z));
-      html += section(null, [`<button class="cell action" data-newplace="*">Nieuwe locatie</button>`]);
+      html += section(null, [`<button class="cell action" data-newplace="*">Nieuwe gedeelde plek</button>`]);
       html += section("Gedeeld", shared.map((z) => placeRow(z, adminSub(z), mainLabel(z))));
       for (const p of state.people) {
         const own = places.zones.filter((z) => z.personal === p.person);
@@ -567,17 +580,90 @@
     if (id && !z) return;
     if (z && !z.editable) return openSharedLabel(z);
     const home = places && places.zones.find((x) => mainLabel(x) === "home");
-    const labels = z ? Object.assign({}, z.labels || {}) : {};
-    if (!z && forWho) labels[forWho] = "";
-    sheetPlace = {
+    if (!z && !forWho) forWho = cfg.p;
+    const labels = z ? Object.assign({}, z.labels || {}) : forWho === "*" ? { "*": "" } : { [forWho]: "" };
+    sheetPlace = Object.assign({
       kind: "edit", id: z ? z.id : null, name: z ? z.name : "",
       lat: z ? z.lat : null, lon: z ? z.lon : null, radius: z ? z.radius : 100,
-      status: z ? z.mine : null, labels: labels, by: z ? byText(z) : "",
+      status: z ? z.mine : null, by: z ? byText(z) : "",
+      forWho: z ? (z.personal || "*") : forWho,
       center: z ? [z.lat, z.lon] : home ? [home.lat, home.lon] : [50.85, 4.35],
       zoom: z ? 16 : home ? 12 : 8,
-    };
+    }, splitLabels(labels));
     showSheet();
   }
+  // Labels van de klok ({"*": status, persoon: status}) <-> wat het blad toont:
+  // één hoofdstatus, "iedereen" aan/uit en per persoon "" (zoals hoofdstatus of telt niet), "=" (ja) of een eigen status.
+  function splitLabels(labels) {
+    const L = labels || {};
+    const everyone = "*" in L;
+    let main = L["*"] || null;
+    if (!everyone) {
+      const cnt = {};
+      for (const v of Object.values(L)) if (v) cnt[v] = (cnt[v] || 0) + 1;
+      main = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || null;
+    }
+    const per = {};
+    for (const p of state.people) {
+      const k = p.person;
+      per[k] = !(k in L) ? "" : (!L[k] || L[k] === main) ? (everyone ? "" : "=") : L[k];
+    }
+    return { main, everyone, per };
+  }
+  function joinLabels(sp) {
+    const out = {};
+    if (sp.everyone) out["*"] = sp.main;
+    for (const [k, v] of Object.entries(sp.per)) {
+      if (v === "=") out[k] = sp.main; else if (v) out[k] = v;
+    }
+    return out;
+  }
+  function effective(sp, k) {
+    const v = sp.per[k];
+    return v === "=" ? sp.main : v ? v : sp.everyone ? sp.main : null;
+  }
+  function statusGrid(list, current, attr) {
+    return `<div class="status-grid">${list.map((s) =>
+      `<button data-${attr}="${s}" class="${current === s ? "on" : ""}">${tile(s)}<span>${F.LABELS[s]}</span></button>`).join("")}</div>`;
+  }
+  function whoRows(sp) {
+    const rows = [`<div class="cell"><div class="body"><div class="title">Iedereen</div><div class="sub">${sp.everyone ? "Telt voor het hele gezin" : "Alleen voor wie je hieronder kiest"}</div></div>${sw("peveryone", sp.everyone)}</div>`];
+    for (const p of state.people) {
+      const k = p.person, v = sp.per[k], eff = effective(sp, k);
+      const sub = v && v !== "=" ? "Eigen status" : sp.everyone ? "Zoals iedereen" : v === "=" ? "Telt mee" : "Telt niet";
+      const opts = (sp.everyone ? [["", "Zoals iedereen" + (sp.main ? " (" + F.LABELS[sp.main] + ")" : "")]]
+        : [["", "Telt niet"], ["=", "Ja" + (sp.main ? ", " + F.LABELS[sp.main] : "")]])
+        .concat(ADMIN_LABELS.filter((s) => s !== sp.main).map((s) => [s, "Eigen: " + F.LABELS[s]]));
+      rows.push(`<div class="cell person-inset">${avatar(p)}<div class="body"><div class="title">${h(first(p))}</div><div class="sub">${sub}</div></div>
+        <label class="pick">${eff ? tile(eff) + "<span>" + F.LABELS[eff] + "</span>" : "<span>—</span>"}${UI.chev}
+        <select data-who="${h(k)}" aria-label="Status voor ${h(first(p))}">${opts.map(([val, l]) =>
+          `<option value="${val}" ${v === val ? "selected" : ""}>${h(l)}</option>`).join("")}</select></label></div>`);
+    }
+    return rows;
+  }
+  function renderWho() {
+    const box = document.getElementById("pwho");
+    if (!box) return;
+    box.innerHTML = whoRows(sheetPlace).join("");
+    bindWho();
+  }
+  function bindWho() {
+    const sp = sheetPlace;
+    const ev = document.getElementById("peveryone");
+    if (ev) ev.onchange = () => {
+      sp.everyone = ev.checked;
+      for (const k of Object.keys(sp.per)) {
+        if (sp.everyone && sp.per[k] === "=") sp.per[k] = "";
+        else if (!sp.everyone && sp.per[k] === "") sp.per[k] = "=";
+      }
+      renderWho();
+    };
+    for (const sel of $sheet.querySelectorAll("[data-who]")) sel.onchange = () => {
+      sp.per[sel.dataset.who] = sel.value;
+      renderWho();
+    };
+  }
+
   function openSharedLabel(z) {
     sheetPlace = { kind: "label", id: z.id, name: z.name, pick: z.own_label || "auto", base: z };
     showSheet();
@@ -593,9 +679,15 @@
     if (sp.kind === "label") return renderLabelSheet();
     if (sp.kind === "iphone") return renderPhoneSheet();
     const admin = isAdmin();
-    const title = sp.id ? "Locatie" : "Nieuwe locatie";
-    let html = `<div class="grabber"></div><div class="sheet-bar"><button class="left" id="pcancel">Annuleer</button><b>${title}</b><button id="psave">Bewaar</button></div><div class="sheet-body">`;
+    const title = sp.id ? "Locatie" : !admin ? "Nieuwe locatie" : sp.forWho === "*" ? "Nieuwe gedeelde plek" :
+      "Nieuwe locatie voor " + (person(sp.forWho) ? first(person(sp.forWho)) : sp.forWho);
+    let html = `<div class="grabber"></div><div class="sheet-bar"><button class="left" id="pcancel">Annuleer</button><b>${h(title)}</b><button id="psave">Bewaar</button></div><div class="sheet-body">`;
     html += section(null, [`<div class="cell"><input class="text" id="pname" maxlength="40" placeholder="Naam, bv. Zwembad" value="${h(sp.name)}" autocomplete="off"></div>`]);
+    html += admin
+      ? `<div class="section"><div class="section-h">Status op de klok</div>${statusGrid(ADMIN_LABELS, sp.main, "pmain")}
+          <div class="section-f">Hier springt de wijzer naartoe als iemand op deze plek is. Per persoon kan je hieronder iets anders kiezen.</div></div>`
+      : `<div class="section"><div class="section-h">Wat is deze plek voor jou?</div>${statusGrid(MEMBER_LABELS, sp.status, "pst")}
+          <div class="section-f">Hier springt jouw wijzer naartoe als je op deze plek bent.</div></div>`;
     const gps = window.isSecureContext && "geolocation" in navigator;
     html += section("Plek", [
       `<div class="map-wrap"><div id="pmap"></div>${sp.lat == null ? `<div class="map-hint">Tik op de kaart of zoek een adres</div>` : ""}</div>`,
@@ -606,16 +698,8 @@
     html += `<div class="section"><div class="section-h">Straal</div><div class="list"><div class="cell"><input type="range" id="prad" min="30" max="${admin ? 5000 : 1000}" step="10" value="${Math.round(sp.radius)}"><div class="value" id="pradv" style="min-width:56px;justify-content:flex-end">${radiusText(sp.radius)}</div></div></div>
       <div class="section-f">Groot genoeg voor het hele gebouw of terrein. Meestal is 100 m goed.</div></div>`;
     if (admin) {
-      const keys = ["*"].concat(state.people.map((p) => p.person));
-      html += section("Voor wie", keys.map((k) => {
-        const v = sp.labels[k] || "";
-        return `<div class="cell${k === "*" ? "" : " person-inset"}">${k === "*" ? "" : avatar(person(k))}<div class="body"><div class="title">${h(nameOf(k))}</div></div>
-          <select data-lbl="${h(k)}"><option value="">${k === "*" ? "Niemand" : "Standaard"}</option>${ADMIN_LABELS.map((s) =>
-            `<option value="${s}" ${v === s ? "selected" : ""}>${F.LABELS[s]}</option>`).join("")}</select></div>`;
-      }), "Kies één persoon voor een eigen locatie, of Iedereen voor een gedeelde plek. Een keuze per persoon gaat voor op Iedereen.");
-    } else {
-      html += section("Wat is deze plek voor jou?", MEMBER_LABELS.map((s) =>
-        `<button class="cell icon-inset" data-pst="${s}">${tile(s)}<div class="body"><div class="title">${F.LABELS[s]}</div></div>${sp.status === s ? UI.check : ""}</button>`));
+      html += `<div class="section"><div class="section-h">Voor wie</div><div class="list" id="pwho">${whoRows(sp).join("")}</div>
+        <div class="section-f">Rechts zie je per persoon welke status deze plek geeft. Tik erop om voor één persoon iets anders te kiezen.</div></div>`;
     }
     if (sp.by) html += `<div class="section-f" style="margin:-20px 32px 30px">${h(sp.by)}</div>`;
     if (sp.id) html += `<div class="section"><div class="list"><button class="cell action destructive center" id="pdel">Verwijder locatie</button></div></div>`;
@@ -629,13 +713,15 @@
     document.getElementById("pname").oninput = (e) => { sp.name = e.target.value; };
     for (const b of $sheet.querySelectorAll("[data-pst]")) b.onclick = () => {
       sp.status = b.dataset.pst;
-      for (const c of $sheet.querySelectorAll("[data-pst]")) {
-        const chk = c.querySelector(".check");
-        if (chk) chk.remove();
-        if (c.dataset.pst === sp.status) c.insertAdjacentHTML("beforeend", UI.check);
-      }
+      for (const c of $sheet.querySelectorAll("[data-pst]")) c.classList.toggle("on", c === b);
     };
-    for (const s of $sheet.querySelectorAll("[data-lbl]")) s.onchange = () => { sp.labels[s.dataset.lbl] = s.value; };
+    for (const b of $sheet.querySelectorAll("[data-pmain]")) b.onclick = () => {
+      sp.main = b.dataset.pmain;
+      for (const k of Object.keys(sp.per)) if (sp.per[k] === sp.main) sp.per[k] = sp.everyone ? "" : "=";
+      for (const c of $sheet.querySelectorAll("[data-pmain]")) c.classList.toggle("on", c === b);
+      renderWho();
+    };
+    bindWho();
     const rad = document.getElementById("prad");
     rad.oninput = () => { sp.radius = Number(rad.value); document.getElementById("pradv").textContent = radiusText(sp.radius); drawPin(false); };
     const here = document.getElementById("phere");
@@ -735,8 +821,9 @@
     const fields = { name: sp.name, lat: sp.lat, lon: sp.lon, radius: sp.radius };
     if (sp.id) fields.zid = sp.id;
     if (isAdmin()) {
-      const labels = {};
-      for (const [k, v] of Object.entries(sp.labels)) if (v) labels[k] = v;
+      const usesMain = sp.everyone || Object.values(sp.per).includes("=");
+      if (usesMain && !sp.main) return toast("Kies eerst de status op de klok", true);
+      const labels = joinLabels(sp);
       if (!Object.keys(labels).length) return toast("Kies voor wie deze locatie telt", true);
       fields.labels = labels;
     } else {

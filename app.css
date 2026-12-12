@@ -178,3 +178,17 @@ svg.ico{width:1.1em;height:1.1em}
 .cell textarea.code{flex:1;border:0;background:none;color:var(--label);font:13px ui-monospace,Menlo,monospace;padding:11px 0;resize:none;outline:none;-webkit-user-select:text;user-select:text}
 .qr{background:#fff;padding:14px;display:flex;justify-content:center}
 .qr svg{width:min(100%,280px);height:auto}
+
+/* Status kiezen bij een locatie (1.5.2): raster met iconen bovenaan */
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.status-grid button{background:var(--cell);border-radius:12px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:12px;font-weight:500;letter-spacing:-.08px;color:var(--label);box-shadow:inset 0 0 0 2px transparent;min-width:0}
+.status-grid button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-grid button.on{box-shadow:inset 0 0 0 2.5px var(--tint);color:var(--tint);font-weight:600}
+.status-grid button:active{opacity:.7}
+.status-grid .tile{width:38px;height:38px;border-radius:9px}
+.status-grid .tile svg{width:23px;height:23px}
+.cell .pick{position:relative;display:flex;align-items:center;gap:7px;color:var(--label2);white-space:nowrap}
+.cell .pick .tile{width:26px;height:26px;border-radius:6px}
+.cell .pick .tile svg{width:17px;height:17px}
+.cell .pick select{position:absolute;inset:0;opacity:0;width:100%;max-width:none;padding:0;cursor:pointer}
