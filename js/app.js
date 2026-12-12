@@ -1,7 +1,7 @@
 /* Stata Clock gezinsapp in iOS-stijl: Klok, Gezin, Ik (+ eigen locaties), Instellingen (beheerder), Systeem. */
 (function () {
   "use strict";
-  const VERSION = "1.5.0";
+  const VERSION = "1.5.1";
   const CFG_KEY = "stataclock.cfg";
   const F = window.SCFace;
   const DURATIONS = [[1, "1 u"], [2, "2 u"], [4, "4 u"], [8, "8 u"], [24, "1 d"], [72, "3 d"]];
@@ -517,8 +517,9 @@
       return section("Mijn locaties", [`<div class="cell"><div class="body"><div class="title" style="color:var(--label2)">Locaties laden…</div></div></div>`]);
     }
     const own = places.zones.filter((z) => z.personal === cfg.p);
-    // Ziekenhuizen en luchthavens werken vanzelf; die tonen we niet in de lijst van een gezinslid.
-    const shared = places.zones.filter((z) => z.personal !== cfg.p &&
+    // Alleen plekken die voor mij tellen (de beheerder krijgt ze allemaal, maar beheert de rest via Alle locaties).
+    // Ziekenhuizen en luchthavens werken vanzelf; die tonen we hier niet.
+    const shared = places.zones.filter((z) => z.personal !== cfg.p && z.mine &&
       (z.own_label || !["hospital", "airport"].includes(z.mine)));
     const full = own.length >= places.max_own;
     let html = section("Mijn locaties",
