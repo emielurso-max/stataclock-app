@@ -151,3 +151,30 @@ svg.ico{width:1.1em;height:1.1em}
 .fine{font-size:13px;color:var(--label2);text-align:center;margin:12px 0 0;letter-spacing:-.08px}
 .off{opacity:.45}
 
+
+/* Locaties */
+.back{display:flex;align-items:center;gap:4px;color:var(--tint);font-size:17px;margin:-2px 0 4px 8px;height:34px}
+.back .chev{width:12px;height:20px;transform:rotate(180deg);color:var(--tint)}
+.cell input.text{flex:1;min-width:0;border:0;background:none;padding:11px 0;font-size:17px;color:var(--label);outline:none;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.cell input.text::placeholder{color:var(--label3)}
+.cell .mini{color:var(--tint);font-weight:600;padding:8px 0 8px 10px}
+.cell select{border:0;background:none;color:var(--label2);font-size:17px;text-align:right;-webkit-appearance:none;appearance:none;padding:8px 0;max-width:55%}
+.cell input[type=range]{flex:1;accent-color:var(--tint);margin:14px 0}
+.map-wrap{position:relative}
+#pmap{height:260px;background:var(--fill);z-index:0}
+.map-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:500;pointer-events:none;background:var(--bar);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:6px 12px;border-radius:14px;font-size:13px;white-space:nowrap}
+.pin i{display:block;width:26px;height:26px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg);
+  box-shadow:0 2px 6px rgba(0,0,0,.35);border:2.5px solid #fff}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:10px}
+
+/* Kalibratie en koppelen */
+.stops{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.stops button{height:40px;border-radius:9px;background:var(--cell);font-size:14px;font-weight:500}
+.stops button:first-child,.stops button:last-child{grid-column:span 3;font-size:13px}
+.stops button.on{background:var(--tint);color:#fff;font-weight:600}
+.stops button:active{opacity:.7}
+.cell textarea.code{flex:1;border:0;background:none;color:var(--label);font:13px ui-monospace,Menlo,monospace;padding:11px 0;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+.qr{background:#fff;padding:14px;display:flex;justify-content:center}
+.qr svg{width:min(100%,280px);height:auto}

@@ -1,5 +1,6 @@
 /* Verbinding met de klok.
    - MqttTransport: via EMQX (MQTT over beveiligde WebSocket), werkt thuis en onderweg.
+   - LocalTransport: de app op de Pi zelf (thuis-wifi), ook zonder internet.
    - DevTransport: simulatie op de Mac (python3 -m app --mock), zonder broker. */
 (function (root) {
   "use strict";
@@ -106,9 +107,44 @@
     }
   }
 
+  /* Thuis-wifi (noodversie): de app staat op de Pi zelf en praat via HTTP met de klok.
+     Zelfde versleutelde berichten als via MQTT, dus geen wachtwoord nodig. */
+  class LocalTransport {
+    constructor(cfg, onState, onConn) {
+      this.cfg = cfg; this.onState = onState; this.onConn = onConn;
+    }
+    start() {
+      const poll = async () => {
+        try {
+          const r = await fetch("api/state", { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const msg = await r.json();
+          this.onState(root.SCCrypto.open(msg.data, this.cfg.f));
+          this.onConn("ok", "thuis-wifi");
+        } catch (e) {
+          this.onConn("bad", "klok niet bereikbaar op de wifi");
+        }
+      };
+      poll();
+      this.timer = setInterval(poll, 2000);
+    }
+    async send(action, fields) {
+      const c = this.cfg;
+      const cmd = makeCmd(action, fields);
+      const r = await fetch("api/cmd/" + encodeURIComponent(c.p), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(root.SCCrypto.seal(cmd, c.k)),
+      });
+      if (!r.ok) throw new Error(r.status === 400 ? "Geweigerd door de klok" : "Klok gaf fout " + r.status);
+      return root.SCCrypto.open((await r.json()).data, c.k);
+    }
+  }
+
   root.SCTransport = {
     create(cfg, onState, onConn) {
-      return cfg.dev ? new DevTransport(cfg, onState, onConn) : new MqttTransport(cfg, onState, onConn);
+      if (cfg.dev) return new DevTransport(cfg, onState, onConn);
+      if (root.location && root.location.protocol === "http:") return new LocalTransport(cfg, onState, onConn);
+      return new MqttTransport(cfg, onState, onConn);
     },
   };
 })(typeof self !== "undefined" ? self : globalThis);
