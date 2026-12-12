@@ -1,7 +1,7 @@
 /* Stata Clock gezinsapp in iOS-stijl: Klok, Gezin, Ik (+ eigen locaties), Instellingen (beheerder), Systeem. */
 (function () {
   "use strict";
-  const VERSION = "1.5.2";
+  const VERSION = "1.6.0";
   const CFG_KEY = "stataclock.cfg";
   const F = window.SCFace;
   const DURATIONS = [[1, "1 u"], [2, "2 u"], [4, "4 u"], [8, "8 u"], [24, "1 d"], [72, "3 d"]];
@@ -883,6 +883,20 @@
     if (ack) { calData = ack.data; if (okMsg) toast(okMsg); }
     if (tab === "kalibratie") render();
   }
+  const fmtDeg = (x) => Number(x).toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "°";
+  function openAutoCal() {
+    window.SCAutoCal.open({
+      dev: !!cfg.dev,
+      send: async (op, fields) => {
+        const ack = await transport.send("calibration", Object.assign({ op }, fields || {}));
+        if (!ack.ok) throw new Error(ack.msg);
+        return ack.data;
+      },
+      fetchServos: async () => (await fetch("dev/servos", { cache: "no-store" })).json(),
+      handName: (hd) => { const p = state.people.find((x) => x.hand === hd); return p ? first(p) : "Wijzer " + hd; },
+      onClose: () => { calData = null; if (tab === "kalibratie") render(); },
+    });
+  }
   function stopName(k) {
     return k === 0 ? "Vermist" : k === calData.stops - 1 ? "Thuis" : String(k);
   }
@@ -890,11 +904,23 @@
     let html = subHeader("Kalibratie") + notices();
     const on = !!state.clock.calibrating;
     if (!on) {
-      $main.innerHTML = html + section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#ff9500">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Wijzers bijstellen</div><div class="sub">In de kalibratiemodus volgen de wijzers hun status niet. Je stapt zelf door 14 stops en zet elke wijzer precies op zijn icoon.</div></div></div>`],
+      const camOk = cfg.dev || window.isSecureContext;
+      const last = calData && calData.last_auto;
+      const lastCell = last && !last.undone ? [`<div class="cell"><div class="body"><div class="title">Laatste automatische kalibratie</div><div class="sub">${h(when(last.at))}${last.before != null ? " · " + fmtDeg(last.before) + " → " + fmtDeg(last.after) : ""}</div></div></div>`,
+        `<button class="cell action" id="calundo" style="color:var(--red)">Terugzetten naar vóór die kalibratie</button>`] : [];
+      $main.innerHTML = html + section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#34c759">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Automatisch met de camera</div><div class="sub">Zet je iPhone stil voor de klok (tegen iets aan of op een statief), met de hele klok in beeld. Staat de contour 3 seconden stil, dan start alles vanzelf. Duurt ongeveer 10 minuten; je hoeft niets te doen.</div></div></div>`].concat(lastCell),
+        camOk ? "Alleen bewaard als het beter is dan voordien. Valt je iPhone weg, dan zet de klok zelf de oude kalibratie terug."
+              : "De camera werkt alleen in de online app (niet in de thuis-wifi-versie).") +
+        `<div class="section"><button class="btn" id="calauto" ${camOk ? "" : "disabled"}>Automatisch kalibreren</button></div>` +
+        section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#ff9500">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Zelf bijstellen</div><div class="sub">In de kalibratiemodus volgen de wijzers hun status niet. Je stapt zelf door 14 stops en zet elke wijzer precies op zijn icoon.</div></div></div>`],
         "Bij het starten maakt de klok eerst een back-up van de kalibratie.") +
-        `<div class="section"><button class="btn" id="calstart">Kalibratiemodus starten</button></div>`;
+        `<div class="section"><button class="btn gray" id="calstart">Kalibratiemodus starten</button></div>`;
       bindBack();
       document.getElementById("calstart").onclick = () => calSend({ op: "start" }, "Kalibratiemodus aan");
+      document.getElementById("calauto").onclick = openAutoCal;
+      const undo = document.getElementById("calundo");
+      if (undo) undo.onclick = () => calSend({ op: "auto_undo" }, "Oude kalibratie teruggezet");
+      if (!calData && !calBusy) calSend({ op: "status" });
       return;
     }
     if (!calData || calData.stop == null) {

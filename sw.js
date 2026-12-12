@@ -1,8 +1,9 @@
 /* Service worker: de app-bestanden offline beschikbaar (snel openen).
    De klokstand zelf komt altijd live via MQTT en wordt nooit bewaard. */
-const CACHE = "stataclock-v1.5.2";
+const CACHE = "stataclock-v1.6.0";
 const FILES = ["./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/face.js", "js/transport.js", "js/crypto.js",
+  "js/vision.js", "js/fakecam.js", "js/autocal.js",
   "vendor/mqtt.min.js", "vendor/nacl-fast.min.js", "vendor/leaflet.js", "vendor/leaflet.css", "vendor/qrcode.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
