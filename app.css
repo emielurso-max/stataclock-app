@@ -1,21 +1,42 @@
 /* Opmaak naar de iOS-richtlijnen: systeemlettertype, systeemkleuren, gegroepeerde lijsten. */
+/* ============ Stata Clock 1.8 · stijl "Berk" ============
+   Eén blok tokens; schermen gebruiken alleen deze variabelen.
+   Tekst: systeemlettertype, schaalt mee met de iOS-tekstgrootte (1rem = body, standaard 17 pt). */
 :root{
-  --bg:#f2f2f7;--cell:#fff;--cell-hi:#d1d1d6;--label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
-  --sep:rgba(60,60,67,.29);--fill:rgba(118,118,128,.12);--fill2:rgba(120,120,128,.16);
-  --tint:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--yellow:#ffcc00;
-  --bar:rgba(249,249,249,.82);--bar-sep:rgba(0,0,0,.18);--seg-on:#fff;--sheet:#f2f2f7;
+  /* kleur: oppervlakken en labels (iOS-systeemkleuren) */
+  --bg:#f2f2f7;--cell:#fff;--cell-hi:#e5e5ea;--label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.18);--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);
+  /* kleur: identiteit en betekenis */
+  --accent:#9e5916;--on-accent:#fff;--tint:var(--accent);
+  --green:#34c759;--red:#ff383c;--orange:#ff8d28;--yellow:#ffcc00;--blue:#0088ff;
+  --st-place:#8e8e93;--st-go:var(--blue);--st-alert:var(--red);
+  /* glas (functionele laag) */
+  --glass:rgba(255,255,255,.66);--glass-edge:rgba(255,255,255,.8);--glass-shadow:0 8px 28px rgba(0,0,0,.14);
+  --bar:rgba(242,242,247,.8);--bar-sep:rgba(0,0,0,.12);--seg-on:#fff;--sheet:#f2f2f7;
+  /* ruimte en vorm (raster van 4 pt) */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
+  --r-card:22px;--r-sheet:34px;--r-tile:8px;--r-cap:999px;
+  /* tekststijlen */
+  --t-large:2rem;--t-title2:1.294rem;--t-title3:1.176rem;--t-body:1rem;--t-callout:.941rem;--t-sub:.882rem;--t-foot:.765rem;--t-cap:.706rem;--t-cap2:.647rem;
+  --ease:cubic-bezier(.32,.72,0,1);
   --safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#000;--cell:#1c1c1e;--cell-hi:#3a3a3c;--label:#fff;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);
-  --sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.24);--fill2:rgba(120,120,128,.32);
-  --tint:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--yellow:#ffd60a;
-  --bar:rgba(22,22,22,.8);--bar-sep:rgba(255,255,255,.15);--seg-on:#636366;--sheet:#1c1c1e;
+  --bg:#000;--cell:#1c1c1e;--cell-hi:#2c2c2e;--label:#fff;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.55);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.32);
+  --accent:#f0a95b;--on-accent:#2a1600;
+  --green:#30d158;--red:#ff4245;--orange:#ff9230;--yellow:#ffd600;--blue:#0091ff;
+  --glass:rgba(44,44,46,.6);--glass-edge:rgba(255,255,255,.14);--glass-shadow:0 8px 28px rgba(0,0,0,.5);
+  --bar:rgba(10,10,10,.75);--bar-sep:rgba(255,255,255,.12);--seg-on:#636366;--sheet:#1c1c1e;
 }}
+@media (prefers-contrast:more){:root{--accent:#8a4a10;--label2:rgba(60,60,67,.8);--sep:rgba(60,60,67,.45);--glass:rgba(255,255,255,.92)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--accent:#ffc285;--label2:rgba(235,235,245,.8);--sep:rgba(160,160,170,.6);--glass:rgba(30,30,32,.95)}}
+html{font-size:17px}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--label);
-  font:17px/1.29 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;letter-spacing:-.41px;
+  font:400 1rem/1.29 system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.41px;
   -webkit-font-smoothing:antialiased;padding-bottom:calc(84px + var(--safe-b));-webkit-user-select:none;user-select:none}
 button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -25,18 +46,18 @@ svg{flex:none}
 .navbar{position:sticky;top:0;z-index:20;height:calc(44px + var(--safe-t));padding-top:var(--safe-t);display:flex;align-items:center;justify-content:center;
   background:transparent;border-bottom:.5px solid transparent;transition:background .2s,border-color .2s}
 .navbar.solid{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:var(--bar-sep)}
-.navbar-title{font-weight:600;font-size:17px;opacity:0;transition:opacity .2s}
+.navbar-title{font-weight:600;font-size:1.0rem;opacity:0;transition:opacity .2s}
 .navbar.solid .navbar-title{opacity:1}
 main{max-width:680px;margin:0 auto;padding:0 0 8px}
-.large-title{font:700 34px/41px -apple-system,"SF Pro Display",sans-serif;letter-spacing:.37px;margin:-6px 20px 2px}
-.subtitle{display:flex;align-items:center;gap:6px;margin:0 20px 14px;color:var(--label2);font-size:15px;letter-spacing:-.24px}
+.large-title{font:700 2.0rem/2.412rem -apple-system,sans-serif;letter-spacing:.37px;margin:-6px 20px 2px}
+.subtitle{display:flex;align-items:center;gap:6px;margin:0 20px 14px;color:var(--label2);font-size:0.882rem;letter-spacing:-.24px}
 .subtitle i{width:8px;height:8px;border-radius:50%;background:var(--label3)}
 .subtitle.ok i{background:var(--green)}.subtitle.bad i{background:var(--red)}.subtitle.wait i{background:var(--orange)}
 
 /* Gegroepeerde lijsten (inset grouped) */
 .section{margin:0 16px 35px}
-.section-h{font-size:13px;letter-spacing:-.08px;text-transform:uppercase;color:var(--label2);margin:0 16px 7px}
-.section-f{font-size:13px;letter-spacing:-.08px;color:var(--label2);margin:7px 16px 0;line-height:1.38}
+.section-h{font-size:0.765rem;letter-spacing:-.08px;text-transform:uppercase;color:var(--label2);margin:0 16px 7px}
+.section-f{font-size:0.765rem;letter-spacing:-.08px;color:var(--label2);margin:7px 16px 0;line-height:1.38}
 .list{background:var(--cell);border-radius:10px;overflow:hidden}
 .cell{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;width:100%;text-align:left;background:var(--cell)}
 .cell+.cell:before{content:"";position:absolute;top:0;right:0;left:var(--inset,16px);border-top:.5px solid var(--sep)}
@@ -45,7 +66,7 @@ main{max-width:680px;margin:0 auto;padding:0 0 8px}
 button.cell:active,.cell.tap:active{background:var(--cell-hi)}
 .cell .body{flex:1;min-width:0;padding:11px 0}
 .cell .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell .sub{font-size:15px;letter-spacing:-.24px;color:var(--label2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .sub{font-size:0.882rem;letter-spacing:-.24px;color:var(--label2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell .value{color:var(--label2);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .cell .chev{width:8px;height:14px;color:var(--label3);margin-left:2px}
 .cell .check{width:15px;height:15px;color:var(--tint)}
@@ -70,17 +91,17 @@ button.cell:active,.cell.tap:active{background:var(--cell-hi)}
 
 /* Segmentbediening, stepper, tijd */
 .segmented{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:8px 0;position:relative}
-.segmented button{flex:1;height:28px;border-radius:7px;font-size:13px;font-weight:500;letter-spacing:-.08px;position:relative}
+.segmented button{flex:1;height:28px;border-radius:7px;font-size:0.765rem;font-weight:500;letter-spacing:-.08px;position:relative}
 .segmented button.on{background:var(--seg-on);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
 .stepper{display:flex;background:var(--fill);border-radius:8px;height:32px;overflow:hidden}
-.stepper button{width:47px;font-size:22px;font-weight:400;display:flex;align-items:center;justify-content:center}
+.stepper button{width:47px;font-size:1.294rem;font-weight:400;display:flex;align-items:center;justify-content:center}
 .stepper button:active{background:var(--fill2)}
 .stepper button+button{border-left:.5px solid var(--label3)}
-.cell input[type=time]{background:var(--fill);border:0;border-radius:6px;padding:6px 11px;font-size:17px;-webkit-appearance:none;appearance:none;color:var(--label);min-width:0}
+.cell input[type=time]{background:var(--fill);border:0;border-radius:6px;padding:6px 11px;font-size:1.0rem;-webkit-appearance:none;appearance:none;color:var(--label);min-width:0}
 .cell input[type=time]::-webkit-date-and-time-value{text-align:center}
 
 /* Knoppen */
-.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;background:var(--tint);color:#fff;font-weight:600;font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;background:var(--tint);color:#fff;font-weight:600;font-size:1.0rem}
 .btn:active{opacity:.75}
 .btn.plain{background:none;color:var(--tint);font-weight:400;height:44px}
 .btn.gray{background:var(--fill);color:var(--tint)}
@@ -89,7 +110,7 @@ button.cell:active,.cell.tap:active{background:var(--cell-hi)}
 /* Tabbalk */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;
   padding:7px 4px calc(1px + var(--safe-b));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--bar-sep)}
-.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#999;font-size:10px;font-weight:500;letter-spacing:.1px;padding-bottom:4px}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#999;font-size:0.588rem;font-weight:500;letter-spacing:.1px;padding-bottom:4px}
 .tabbar button svg{width:28px;height:28px}
 .tabbar button.on{color:var(--tint)}
 .tabbar button[hidden]{display:none}
@@ -108,8 +129,8 @@ svg.ico{width:1.1em;height:1.1em}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 18px;gap:6px}
 .hero .big-ico{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
 .hero .big-ico svg{width:38px;height:38px}
-.hero h2{margin:6px 0 0;font:700 28px/34px -apple-system,"SF Pro Display",sans-serif;letter-spacing:.36px}
-.hero p{margin:0;color:var(--label2);font-size:15px;letter-spacing:-.24px}
+.hero h2{margin:6px 0 0;font:700 1.647rem/2.0rem -apple-system,sans-serif;letter-spacing:.36px}
+.hero p{margin:0;color:var(--label2);font-size:0.882rem;letter-spacing:-.24px}
 
 /* Melding bovenaan (zoals een iOS-banner) */
 .notice{display:flex;gap:12px;align-items:flex-start;padding:12px 16px}
@@ -133,7 +154,7 @@ svg.ico{width:1.1em;height:1.1em}
 /* HUD-melding */
 .hud{position:fixed;left:50%;top:calc(10px + var(--safe-t));transform:translate(-50%,-140%);z-index:60;display:flex;align-items:center;gap:8px;
   max-width:calc(100% - 32px);padding:12px 20px;border-radius:28px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  box-shadow:0 8px 30px rgba(0,0,0,.18);font-size:15px;font-weight:600;letter-spacing:-.24px;transition:transform .45s cubic-bezier(.32,.72,0,1)}
+  box-shadow:0 8px 30px rgba(0,0,0,.18);font-size:0.882rem;font-weight:600;letter-spacing:-.24px;transition:transform .45s cubic-bezier(.32,.72,0,1)}
 .hud.show{transform:translate(-50%,0)}
 .hud svg{width:20px;height:20px;color:var(--green)}
 .hud.bad svg{color:var(--red)}
@@ -141,38 +162,38 @@ svg.ico{width:1.1em;height:1.1em}
 /* Welkomstscherm */
 .welcome{min-height:calc(100vh - 44px);display:flex;flex-direction:column;padding:30px 32px calc(24px + var(--safe-b));max-width:520px;margin:0 auto}
 .welcome .app-ico{width:96px;height:96px;border-radius:22px;margin:10px auto 18px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.welcome h1{font:700 34px/41px -apple-system,"SF Pro Display",sans-serif;letter-spacing:.37px;text-align:center;margin:0 0 28px}
+.welcome h1{font:700 2.0rem/2.412rem -apple-system,sans-serif;letter-spacing:.37px;text-align:center;margin:0 0 28px}
 .feature{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
 .feature svg{width:34px;height:34px;color:var(--tint);margin-top:2px}
-.feature b{display:block;font-size:15px;font-weight:600;letter-spacing:-.24px}
-.feature span{display:block;font-size:15px;color:var(--label2);letter-spacing:-.24px}
+.feature b{display:block;font-size:0.882rem;font-weight:600;letter-spacing:-.24px}
+.feature span{display:block;font-size:0.882rem;color:var(--label2);letter-spacing:-.24px}
 .welcome .grow{flex:1}
 .welcome textarea{width:100%;min-height:70px;border:0;border-radius:10px;background:var(--cell);color:var(--label);padding:12px;font:15px -apple-system,sans-serif;margin:10px 0;-webkit-user-select:text;user-select:text}
-.fine{font-size:13px;color:var(--label2);text-align:center;margin:12px 0 0;letter-spacing:-.08px}
+.fine{font-size:0.765rem;color:var(--label2);text-align:center;margin:12px 0 0;letter-spacing:-.08px}
 .off{opacity:.45}
 
 
 /* Locaties */
-.back{display:flex;align-items:center;gap:4px;color:var(--tint);font-size:17px;margin:-2px 0 4px 8px;height:34px}
+.back{display:flex;align-items:center;gap:4px;color:var(--tint);font-size:1.0rem;margin:-2px 0 4px 8px;height:34px}
 .back .chev{width:12px;height:20px;transform:rotate(180deg);color:var(--tint)}
-.cell input.text{flex:1;min-width:0;border:0;background:none;padding:11px 0;font-size:17px;color:var(--label);outline:none;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.cell input.text{flex:1;min-width:0;border:0;background:none;padding:11px 0;font-size:1.0rem;color:var(--label);outline:none;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 .cell input.text::placeholder{color:var(--label3)}
 .cell .mini{color:var(--tint);font-weight:600;padding:8px 0 8px 10px}
-.cell select{border:0;background:none;color:var(--label2);font-size:17px;text-align:right;-webkit-appearance:none;appearance:none;padding:8px 0;max-width:55%}
+.cell select{border:0;background:none;color:var(--label2);font-size:1.0rem;text-align:right;-webkit-appearance:none;appearance:none;padding:8px 0;max-width:55%}
 .cell input[type=range]{flex:1;accent-color:var(--tint);margin:14px 0}
 .map-wrap{position:relative}
 #pmap{height:260px;background:var(--fill);z-index:0}
 .map-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:500;pointer-events:none;background:var(--bar);
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:6px 12px;border-radius:14px;font-size:13px;white-space:nowrap}
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:6px 12px;border-radius:14px;font-size:0.765rem;white-space:nowrap}
 .pin i{display:block;width:26px;height:26px;border-radius:50% 50% 50% 0;background:var(--red);transform:rotate(-45deg);
   box-shadow:0 2px 6px rgba(0,0,0,.35);border:2.5px solid #fff}
 .leaflet-container{font:inherit}
-.leaflet-control-attribution{font-size:10px}
+.leaflet-control-attribution{font-size:0.588rem}
 
 /* Kalibratie en koppelen */
 .stops{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.stops button{height:40px;border-radius:9px;background:var(--cell);font-size:14px;font-weight:500}
-.stops button:first-child,.stops button:last-child{grid-column:span 3;font-size:13px}
+.stops button{height:40px;border-radius:9px;background:var(--cell);font-size:0.824rem;font-weight:500}
+.stops button:first-child,.stops button:last-child{grid-column:span 3;font-size:0.765rem}
 .stops button.on{background:var(--tint);color:#fff;font-weight:600}
 .stops button:active{opacity:.7}
 .cell textarea.code{flex:1;border:0;background:none;color:var(--label);font:13px ui-monospace,Menlo,monospace;padding:11px 0;resize:none;outline:none;-webkit-user-select:text;user-select:text}
@@ -182,7 +203,7 @@ svg.ico{width:1.1em;height:1.1em}
 /* Status kiezen bij een locatie (1.5.2): raster met iconen bovenaan */
 .status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .status-grid button{background:var(--cell);border-radius:12px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
-  font-size:12px;font-weight:500;letter-spacing:-.08px;color:var(--label);box-shadow:inset 0 0 0 2px transparent;min-width:0}
+  font-size:0.706rem;font-weight:500;letter-spacing:-.08px;color:var(--label);box-shadow:inset 0 0 0 2px transparent;min-width:0}
 .status-grid button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status-grid button.on{box-shadow:inset 0 0 0 2.5px var(--tint);color:var(--tint);font-weight:600}
 .status-grid button:active{opacity:.7}
@@ -201,15 +222,105 @@ body.ac-open{overflow:hidden}
 .ac-panel{background:rgba(28,28,30,.96);padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
 .ac.done .ac-view{flex:0 0 22%}
 .ac.done .ac-panel{flex:1;overflow:auto}
-.ac-title{font-size:20px;font-weight:700}
-.ac-sub{font-size:15px;color:rgba(235,235,245,.7);margin-top:4px;min-height:20px}
+.ac-title{font-size:1.176rem;font-weight:700}
+.ac-sub{font-size:0.882rem;color:rgba(235,235,245,.7);margin-top:4px;min-height:20px}
 .ac-bar{height:6px;border-radius:3px;background:rgba(120,120,128,.4);margin:14px 0;overflow:hidden}
 .ac-bar i{display:block;height:100%;width:0;background:#34c759;transition:width .4s}
 .ac-btns{display:flex;flex-direction:column;gap:10px}
 .ac-btns .btn.gray{background:rgba(120,120,128,.32);color:#fff}
-.ac-tab{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px}
+.ac-tab{width:100%;border-collapse:collapse;font-size:0.882rem;margin:6px 0 10px}
 .ac-tab th{text-align:left;color:rgba(235,235,245,.6);font-weight:500;padding:4px 0}
 .ac-tab td{padding:6px 0;border-top:1px solid rgba(84,84,88,.6)}
 .ac-tab td+td,.ac-tab th+th{text-align:right}
-.ac-note{font-size:13px;color:rgba(235,235,245,.7);margin:6px 0 10px}
+.ac-note{font-size:0.765rem;color:rgba(235,235,245,.7);margin:6px 0 10px}
 .ac-check{width:100%;max-width:360px;display:block;margin:8px auto 0;border-radius:10px}
+.stale{font-weight:600}
+
+
+/* ============ Onderdelen in stijl "Berk" ============ */
+body{padding-bottom:calc(110px + var(--safe-b))}
+/* kop: grote titel + kleine status */
+.large-title{font-size:var(--t-large);line-height:1.2;margin:-6px var(--s5) 2px}
+.subtitle{font-size:var(--t-sub);margin:0 var(--s5) var(--s4)}
+.subtitle.sim i{background:var(--st-place)}
+.navbar.solid{background:var(--bar);border-bottom-color:transparent;box-shadow:0 .5px 0 var(--bar-sep)}
+.back{color:var(--accent)}.back .chev{color:var(--accent)}
+/* groepen en rijen */
+.section{margin:0 var(--s4) var(--s6)}
+.section-h{text-transform:none;font-size:var(--t-foot);font-weight:600;letter-spacing:-.08px;color:var(--label2);margin:0 var(--s4) 7px}
+.section-h.big{font-size:var(--t-title3);font-weight:700;color:var(--label);letter-spacing:.3px;margin:0 4px var(--s2)}
+.section-f{font-size:var(--t-foot)}
+.list{border-radius:var(--r-card)}
+.cell .sub{font-size:var(--t-sub)}
+.cell.icon-inset{--inset:58px}.cell.person-inset{--inset:68px}
+.cell.action{color:var(--accent)}
+.tile{width:30px;height:30px;border-radius:var(--r-tile);background:var(--accent)!important;color:var(--on-accent)}
+.tile.red{background:var(--red)!important;color:#fff}
+.tile svg{width:19px;height:19px}
+/* statussymbool: gravure van de plaat in een cirkel, tint volgens statusgroep */
+.sym{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;padding:0;
+  color:var(--label2);background:color-mix(in srgb,var(--st-place) 16%,transparent)}
+.sym svg,.sym .ico{width:62%;height:62%}
+.sym.g-go{color:var(--st-go);background:color-mix(in srgb,var(--st-go) 15%,transparent)}
+.sym.g-alert{color:var(--st-alert);background:color-mix(in srgb,var(--st-alert) 15%,transparent)}
+.sym svg{stroke-width:2}
+/* avatar: initiaal in de kleur van de eigen wijzer */
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;background:var(--pc);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:var(--t-body);letter-spacing:0;box-shadow:none}
+.avatar.c-wit{color:#3a3a3c;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.avatar.c-geel{color:#3a2a00}
+.avatar.c-lichtblauw{color:#062238}
+.avatar.c-zwart{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.avatar.small{width:12px;height:12px}
+.avatar.md{width:52px;height:52px;font-size:var(--t-title3)}
+.avatar.lg{width:76px;height:76px;font-size:1.9rem}
+/* persoonrij */
+.cell.person .title{font-weight:600}
+.status-line{display:flex;align-items:center;gap:6px}
+.status-line span:last-child{overflow:hidden;text-overflow:ellipsis}
+.status-line .sym{width:22px;height:22px}
+/* klok: compact raster met het gezin */
+.people-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px;padding:var(--s4) var(--s2)}
+.people-grid .mini{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0;color:var(--label);font-size:var(--t-foot);font-weight:400}
+.people-grid .mini .sym{position:absolute;top:32px;left:calc(50% + 12px);width:26px;height:26px;background:var(--cell);box-shadow:0 0 0 2px var(--cell)}
+.people-grid .mini .sym.g-place{color:var(--label2)}
+.people-grid .nm{margin-top:4px;font-weight:600}.people-grid .st{color:var(--label2);font-size:var(--t-cap)}
+.people-grid .mini:active{opacity:.6}
+/* eigen kaart */
+.hero h2{font-size:var(--t-title2);line-height:1.27;margin-top:var(--s2)}
+.hero p{font-size:var(--t-sub)}
+.hero .hero-status{display:flex;align-items:center;gap:6px;color:var(--label);font-size:var(--t-body)}
+.hero .hero-status .sym{width:26px;height:26px}
+/* status kiezen: 12 gravure-symbolen als raster */
+.status-grid button{border-radius:16px}
+.status-grid button.on{box-shadow:inset 0 0 0 2.5px var(--accent);color:var(--accent)}
+.status-grid .sym{width:40px;height:40px}
+.cell .pick .sym{width:26px;height:26px}
+/* knoppen: capsules */
+.btn{height:50px;border-radius:var(--r-cap);background:var(--accent);color:var(--on-accent)}
+.btn.plain{background:none;color:var(--accent)}
+.btn.gray{background:var(--fill);color:var(--accent)}
+.sheet-bar button{color:var(--accent)}
+.stops button.on{background:var(--accent);color:var(--on-accent)}
+.cell .mini{color:var(--accent)}
+.cell input[type=range]{accent-color:var(--accent)}
+.feature svg{color:var(--accent)}
+/* zwevende glazen tabbalk */
+.tabbar{left:max(var(--s6),calc(50% - 170px));right:max(var(--s6),calc(50% - 170px));bottom:calc(var(--s3) + var(--safe-b));height:62px;padding:4px;
+  border-radius:var(--r-cap);border-top:0;justify-content:stretch;background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:var(--glass-shadow),inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 rgba(255,255,255,.3)}
+.tabbar button{max-width:none;justify-content:center;gap:1px;padding:0;border-radius:var(--r-cap);color:var(--label);font-size:var(--t-cap2);font-weight:600;transition:background .25s var(--ease)}
+.tabbar button svg{width:26px;height:26px}
+.tabbar button.on{color:var(--accent);background:color-mix(in srgb,var(--label) 7%,transparent)}
+.tabbar button.on svg{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+/* sheets en meldingen: glas */
+.sheet{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+.hud{background:var(--glass);box-shadow:var(--glass-shadow),inset 0 0 0 .5px var(--glass-edge);font-size:var(--t-sub)}
+/* toegankelijkheid */
+@media (prefers-reduced-transparency:reduce){
+  .tabbar,.hud,.navbar.solid{background:var(--cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){
+  .sheet,.hud,.tabbar button,.face .hand{transition-duration:.01s!important}}
+.cell.action.destructive{color:var(--red)}
+.cell.person .sub.status-line{white-space:normal}.status-line span:last-child{overflow:visible}

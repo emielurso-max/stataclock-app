@@ -1,14 +1,14 @@
-/* Stata Clock gezinsapp in iOS-stijl: Klok, Gezin, Ik (+ eigen locaties), Instellingen (beheerder), Systeem. */
+/* Stata Clock gezinsapp, stijl "Berk" (1.8): Klok, Gezin, Ik. Beheer (instellingen, locaties, iPhones,
+   kalibratie, systeem) zit onder Ik. Eén symbooltaal: de gravure van de plaat (face.js). */
 (function () {
   "use strict";
-  const VERSION = "1.6.0";
+  const VERSION = "1.8.0";
   const CFG_KEY = "stataclock.cfg";
   const F = window.SCFace;
   const DURATIONS = [[1, "1 u"], [2, "2 u"], [4, "4 u"], [8, "8 u"], [24, "1 d"], [72, "3 d"]];
   const STALE_S = 11 * 60;                 // de klok publiceert minstens elke 5 min
-  const TINT = { home: "#34c759", family: "#30b0c7", gym: "#a2845e", work: "#5856d6", school: "#007aff",
-    hospital: "#ff3b30", lost: "#8e8e93", airport: "#32ade6", abroad: "#af52de", transit: "#ff9500",
-    out: "#ffcc00", friends: "#ff2d55" };
+  // Statusgroep: gewone plek (neutraal), onderweg (blauw), aandacht (rood). Altijd symbool + woord.
+  const GROUP = (s) => ["transit", "airport", "abroad"].includes(s) ? "go" : ["hospital", "lost"].includes(s) ? "alert" : "place";
   // Tandwiel zoals het iOS-symbool voor Instellingen (8 tanden).
   function gear() {
     const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return (14 + r * Math.cos(a)).toFixed(2) + " " + (14 + r * Math.sin(a)).toFixed(2); };
@@ -23,8 +23,6 @@
     ["klok", "Klok", '<rect x="4" y="4" width="20" height="20" rx="5.5"/><path d="M14 14V8.5M14 14l4.6 2.7"/>'],
     ["gezin", "Gezin", '<circle cx="10.5" cy="9.5" r="3.6"/><path d="M3.5 22c.4-4 3.3-6.3 7-6.3s6.6 2.3 7 6.3"/><circle cx="19.3" cy="10.6" r="2.8"/><path d="M18.6 15.8c3.1-.1 5.5 1.9 5.9 5.4"/>'],
     ["ik", "Ik", '<circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="11.5" r="3.6"/><path d="M7.4 21.8c1.4-2.6 3.9-3.9 6.6-3.9s5.2 1.3 6.6 3.9"/>'],
-    ["instellingen", "Instellingen", '<path d="' + gear() + '"/><circle cx="14" cy="14" r="3.6"/>', true],
-    ["systeem", "Systeem", '<circle cx="14" cy="14" r="10.5"/><path d="M14 12.6v6.4"/><circle cx="14" cy="9" r=".9" fill="currentColor"/>'],
   ];
   const UI = {
     chev: '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>',
@@ -37,10 +35,12 @@
     pin: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 18.2s-5.6-5.4-5.6-9.6a5.6 5.6 0 0 1 11.2 0c0 4.2-5.6 9.6-5.6 9.6Z"/><circle cx="10" cy="8.6" r="2"/></svg>',
     flask: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h4M8.6 3v5L4 16a1.2 1.2 0 0 0 1 1.8h10A1.2 1.2 0 0 0 16 16l-4.6-8V3"/></svg>',
     phone: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5.5" y="2" width="9" height="16" rx="2.2"/><path d="M8.6 15h2.8" stroke-linecap="round"/></svg>',
+    gear: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="' + gear() + '"/><circle cx="14" cy="14" r="3.6"/></svg>',
+    info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.6"/><path d="M10 9v5"/><circle cx="10" cy="6.4" r=".6" fill="currentColor"/></svg>',
     lock: '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="7" y="15" width="20" height="14" rx="3.5"/><path d="M11.5 15v-4a5.5 5.5 0 0 1 11 0v4"/></svg>',
   };
   const ADMIN_PAGES = ["instellingen", "locaties", "kalibratie", "iphones", "logboek"];
-  const PARENT = { locaties: "instellingen", kalibratie: "instellingen", iphones: "instellingen", logboek: "systeem" };
+  const PARENT = { instellingen: "ik", systeem: "ik", locaties: "ik", kalibratie: "ik", iphones: "ik", logboek: "ik" };
   const tabIcon = (d) => '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
 
   const $main = document.getElementById("main");
@@ -109,16 +109,31 @@
     if (!p.active) return "Niet ingesteld";
     return F.LABELS[statusOf(p)];
   }
+  // Hoe oud is de laatste locatie? De Pi zegt "old" (oranje) of "very_old" (rood).
+  const STALE_COLOR = { old: "#ff9500", very_old: "#ff3b30" };
+  function staleText(p) {
+    if (!p.active || !p.stale) return "";
+    return (p.stale === "very_old" ? "Zeer oud" : "Verouderd") + " · " + ago(p.last_update).replace(" geleden", "") + " stil";
+  }
+  function staleHtml(p) {
+    const t = staleText(p);
+    return t ? `<span class="stale" style="color:${STALE_COLOR[p.stale]}">${h(t)}</span>` : "";
+  }
+  const MODES = { "-1": "Stil (volgt niet)", 0: "Handmatig (volgt niet)", 1: "Zuinig", 2: "Onderweg (fijn)" };
+  function modeText(p) {
+    return p.mode == null ? "—" : (MODES[p.mode] || "Onbekend");
+  }
   function sinceText(p) {
     if (p.override) return "Handmatig tot " + when(p.override_until);
     if (!p.since) return p.last_update ? "" : "Nog geen locatie ontvangen";
     return "Sinds " + when(p.since);
   }
   function tile(status, size) {
-    return `<span class="tile" style="background:${TINT[status]}${size ? ";width:" + size + "px;height:" + size + "px" : ""}">${F.iconSvg(status)}</span>`;
+    return `<span class="sym g-${GROUP(status)}"${size ? ` style="width:${size}px;height:${size}px"` : ""}>${F.iconSvg(status)}</span>`;
   }
   function avatar(p, small) {
-    return `<span class="avatar${small ? " small" : ""}" style="background:${F.COLORS[p.color] || "#888"}"></span>`;
+    const c = F.COLORS[p.color] || "#888";
+    return `<span class="avatar c-${h(p.color)}${small ? " " + (small === true ? "small" : small) : ""}" style="--pc:${c}" aria-hidden="true">${small === true ? "" : h(first(p).charAt(0))}</span>`;
   }
   function sw(id, on) {
     return `<label class="switch"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span></span></label>`;
@@ -153,6 +168,7 @@
     if (el) { const [k, t] = connNow(); el.className = "subtitle " + k; el.lastElementChild.textContent = t; }
   }
   function connNow() {
+    if (state && state.clock && state.clock.mock) return ["sim", "Simulatie"];
     if (connKind === "ok" && state && state.ts && Date.now() / 1000 - state.ts > STALE_S) return ["bad", "Klok antwoordt niet"];
     return [connKind, connText];
   }
@@ -187,19 +203,24 @@
 
   function notices() {
     const c = state.clock || {}, out = [];
-    if (c.mock) out.push(["#8e8e93", UI.flask, "Simulatie", "Dit is niet de echte klok."]);
     if (c.demo) out.push(["#007aff", UI.play, "Demo bezig", c.demo]);
     if (c.calibrating) out.push(["#ff9500", UI.wrench, "Kalibratie bezig", "De wijzers bewegen niet automatisch."]);
+    const old = (state.people || []).filter((p) => p.enabled && p.active && p.stale === "very_old");
+    if (old.length) out.push(["#ff3b30", UI.phone, "Oude locaties",
+      old.map(first).join(", ") + ": al " + Math.round(state.settings.stale_red_hours) + " uur of langer niets ontvangen. De wijzer kan dus achterlopen."]);
     if (c.night_now) out.push(["#5856d6", UI.moon, "Nachtstand", "De wijzers bewegen weer vanaf " + state.settings.night_end + "."]);
     if (!out.length) return "";
     return section(null, out.map(([col, ico, t, s]) =>
-      `<div class="cell notice icon-inset"><span class="tile" style="background:${col}">${ico}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">${h(t)}</div><div class="sub">${h(s)}</div></div></div>`));
+      `<div class="cell notice icon-inset"><span class="tile${col === "#ff3b30" ? " red" : ""}">${ico}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">${h(t)}</div><div class="sub">${h(s)}</div></div></div>`));
   }
 
   function personRow(p, sub) {
-    return `<button class="cell person-inset${p.enabled ? "" : " off"}" data-open="${h(p.person)}">${avatar(p)}
-      <div class="body"><div class="title">${h(first(p))}</div>${sub ? `<div class="sub">${h(sub)}</div>` : ""}</div>
-      <div class="value">${p.enabled && p.active ? `<span style="color:${TINT[statusOf(p)]};display:flex">${F.iconSvg(statusOf(p))}</span>` : ""}${h(statusText(p))}</div>${UI.chev}</button>`;
+    const live = p.enabled && p.active;
+    const line = live ? `${tile(statusOf(p))}<span>${h(statusText(p))}${sub ? " · " + h(sub.replace(/^Sinds /, "sinds ")) : ""}</span>`
+                      : `<span>${h(sub || statusText(p))}</span>`;
+    return `<button class="cell person person-inset${p.enabled ? "" : " off"}" data-open="${h(p.person)}">${avatar(p)}
+      <div class="body"><div class="title">${h(first(p))}</div><div class="sub status-line">${line}</div>${p.enabled && staleText(p) ? `<div class="sub">${staleHtml(p)}</div>` : ""}</div>
+      ${UI.chev}</button>`;
   }
   function bindOpen(root) {
     for (const b of root.querySelectorAll("[data-open]")) b.onclick = () => openSheet(b.dataset.open);
@@ -212,8 +233,9 @@
       face = new F.Face(faceNode, (p) => { selected = selected === p ? null : p; face.update(state, selected); });
     }
     $main.innerHTML = header("Klok") + notices() + `<div class="face-card" id="facecard"></div>` +
-      section("Gezin", state.people.filter((p) => p.enabled).map((p) => personRow(p, null)),
-              "Tik op een wijzer om hem uit te lichten.");
+      `<div class="section"><div class="section-h big">Gezin</div><div class="list people-grid">${state.people.filter((p) => p.enabled).map((p) =>
+        `<button class="mini" data-open="${h(p.person)}">${avatar(p, "md")}${p.active ? tile(statusOf(p)) : ""}<span class="nm">${h(first(p))}</span><span class="st">${h(statusText(p))}</span></button>`).join("")}</div>
+        <div class="section-f">Tik op een wijzer om hem uit te lichten, of op een naam voor meer.</div></div>`;
     document.getElementById("facecard").appendChild(faceNode);
     face.update(state, selected);
     bindOpen($main);
@@ -224,13 +246,12 @@
       section(null, state.people.map((p) => personRow(p,
         !p.enabled ? "Wijzer is uitgezet" : !p.active ? "iPhone nog niet ingesteld" :
         sinceText(p))),
-        "Locaties worden nergens bewaard of getoond, alleen statussen.");
+        "Alleen statussen worden gedeeld. Er wordt geen locatiegeschiedenis bewaard.");
     bindOpen($main);
   }
 
   function statusPicker(pick, prefix) {
-    return F.SECTORS.slice().reverse().map((s) =>
-      `<button class="cell icon-inset" data-${prefix}="${s}">${tile(s)}<div class="body"><div class="title">${F.LABELS[s]}</div></div>${pick.status === s ? UI.check : ""}</button>`);
+    return statusGrid(F.SECTORS.slice().reverse(), pick.status, prefix);
   }
 
   function renderMe() {
@@ -239,26 +260,68 @@
     if (!p) { $main.innerHTML = html + section(null, [valueCell("Onbekende gebruiker", "")]); return; }
     if (!p.active) {
       $main.innerHTML = html + section(null, [`<div class="hero">${avatar(p)}<h2>${h(first(p))}</h2><p>Je iPhone stuurt nog geen locatie.</p></div>`],
-        "Vraag Thomas om OwnTracks op je iPhone in te stellen.") + myPlacesSections();
+        "Vraag Thomas om OwnTracks op je iPhone in te stellen.") + myPlacesSections() + manageSection();
       bindPlaces($main);
+      bindManage($main);
       return;
     }
     if (mine.status === null) mine.status = p.override || null;
     html += section(null, [heroCell(p)]) +
       myPlacesSections() +
-      section("Status even zelf kiezen", statusPicker(mine, "mine")) +
+      phoneUpdateSection(p) +
+      `<div class="section"><div class="section-h">Status even zelf kiezen</div>${statusPicker(mine, "mine")}</div>` +
       `<div class="section"><div class="section-h">Hoe lang</div>${segmented("mine", mine.hours)}
         <div class="section-f">Daarna gaat je status vanzelf terug naar automatisch.</div></div>
        <div class="section"><button class="btn" id="setmine" ${mine.status ? "" : "disabled"}>Zet mijn status</button>
        ${p.override ? `<button class="btn plain" id="automine">Terug naar automatisch</button>` : ""}</div>` +
-      phoneChecklist();
+      phoneChecklist() + manageSection();
     $main.innerHTML = html;
+    bindManage($main);
     bindPlaces($main);
+    bindPhoneUpdate($main);
     for (const b of $main.querySelectorAll("[data-mine]")) b.onclick = () => { mine.status = b.dataset.mine; renderMe(); };
     bindSeg($main, "mine", (v) => { mine.hours = v; renderMe(); });
     document.getElementById("setmine").onclick = () => send("override", { status: mine.status, hours: mine.hours }, "Je status is bewaard");
     const a = document.getElementById("automine");
     if (a) a.onclick = async () => { if (await send("override", { status: "auto" }, "Terug naar automatisch")) mine.status = null; };
+  }
+
+  // Eigen iPhone bijwerken (v1.7): nieuwe OwnTracks-instellingen en de hartslag-Opdracht.
+  // Gegevens vooraf ophalen: iOS laat kopiëren en app-links alleen toe meteen na een tik.
+  let myPhone = null, myPhoneBusy = false;
+  async function loadMyPhone() {
+    if (myPhone || myPhoneBusy) return;
+    myPhoneBusy = true;
+    try {
+      const ack = await transport.send("my_phone", {});
+      myPhone = ack.ok ? ack.data : { error: ack.msg };
+      if (tab === "ik") render();
+    } catch (e) { /* geen verbinding: later opnieuw */ }
+    myPhoneBusy = false;
+  }
+  function phoneUpdateSection(p) {
+    if (!myPhone) { loadMyPhone(); }
+    if (myPhone && myPhone.error) return "";
+    const done = p.updated;
+    const rows = [
+      `<div class="cell notice icon-inset"><span class="tile">${done ? UI.check : UI.phone}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">${done ? "OwnTracks is bijgewerkt" : "OwnTracks bijwerken"}</div><div class="sub">${done ? "Je iPhone volgt fijn onderweg en zuinig als je stilstaat." : "Tik hieronder en kies Open in OwnTracks. Daarna volgt je iPhone fijn onderweg en zuinig als je stilstaat."}</div></div></div>`,
+      `<button class="cell action" id="ot_update" ${myPhone ? "" : "disabled"}>${myPhone ? (done ? "OwnTracks opnieuw instellen" : "Werk OwnTracks bij") : "Even laden…"}</button>`,
+    ];
+    if (myPhone && myPhone.heartbeat && p.updated) {
+      rows.push(`<div class="cell notice icon-inset"><span class="tile">${UI.ok}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">Hartslag</div><div class="sub">${p.heartbeat ? "Laatste hartslag " + ago(p.heartbeat) + "." : "Installeer de Opdracht \"Klok-hartslag\" en plak deze code als ze erom vraagt."}</div></div></div>`);
+      if (myPhone.shortcut) rows.push(`<a class="cell action" href="${h(myPhone.shortcut)}">Installeer de Opdracht</a>`);
+      rows.push(`<button class="cell action" id="hb_copy">Kopieer hartslagcode</button>`);
+    }
+    return section("Je iPhone", rows, "Deze code is geheim: niet doorsturen of screenshotten.");
+  }
+  function bindPhoneUpdate(root) {
+    const u = root.querySelector("#ot_update");
+    if (u) u.onclick = () => { if (myPhone) location.href = myPhone.owntracks; };
+    const c = root.querySelector("#hb_copy");
+    if (c) c.onclick = async () => {
+      try { await navigator.clipboard.writeText(myPhone.heartbeat); toast("Code gekopieerd"); }
+      catch (e) { toast("Kopiëren lukt niet", true); }
+    };
   }
 
   function phoneChecklist() {
@@ -269,14 +332,40 @@
       ["#5856d6", "Energiebesparing", "Laat de energiebesparingsmodus niet altijd aan staan"],
     ];
     return section("Je iPhone goed instellen", rows.map(([col, t, s], i) =>
-      `<div class="cell notice icon-inset"><span class="tile" style="background:${col};font-weight:700;font-size:15px">${i + 1}</span><div class="body" style="padding:0"><div class="title">${t}</div><div class="sub">${s}</div></div></div>`),
+      `<div class="cell notice icon-inset"><span class="tile" style="font-weight:700;font-size:15px">${i + 1}</span><div class="body" style="padding:0"><div class="title">${t}</div><div class="sub">${s}</div></div></div>`),
       "Zo blijft je wijzer kloppen zonder dat je er iets van merkt. Je krijgt nooit meldingen.");
   }
 
   function heroCell(p) {
     const s = statusOf(p);
     const sub = sinceText(p);
-    return `<div class="hero"><span class="big-ico" style="background:${TINT[s]}">${F.iconSvg(s)}</span><h2>${h(F.LABELS[s])}</h2><p>${h(sub)}</p></div>`;
+    const st = staleHtml(p);
+    return `<div class="hero">${avatar(p, "lg")}<h2>${h(p.name)}</h2><p class="hero-status">${tile(s)}<span>${h(F.LABELS[s])}</span></p><p>${h(sub)}</p>${st ? `<p>${st}</p>` : ""}</div>`;
+  }
+
+  // Beheer (alleen beheerder) en Systeem staan onder Ik, zoals Zoek mijn zijn instellingen onder Ik zet.
+  function navCell(sub, ico, title, detail) {
+    return `<button class="cell icon-inset" data-sub="${sub}"><span class="tile">${ico}</span><div class="body"><div class="title">${h(title)}</div></div>${detail ? `<div class="value">${h(detail)}</div>` : ""}${UI.chev}</button>`;
+  }
+  function manageSection() {
+    const c = state.clock || {};
+    const rows = isAdmin() ? [
+      navCell("instellingen", UI.gear, "Klokinstellingen", state.settings.night_mode ? "Nachtstand aan" : ""),
+      navCell("locaties", UI.pin, "Alle locaties", ""),
+      navCell("iphones", UI.phone, "iPhones koppelen", ""),
+      navCell("kalibratie", UI.wrench, "Kalibratie", c.calibrating ? "Bezig" : ""),
+      navCell("systeem", UI.info, "Systeem en logboek", ""),
+    ] : [navCell("systeem", UI.info, "Over deze app", "")];
+    return section(isAdmin() ? "Beheer" : null, rows);
+  }
+  function bindManage(root) {
+    for (const b of root.querySelectorAll("[data-sub]")) b.onclick = () => {
+      tab = b.dataset.sub; window.scrollTo(0, 0);
+      if (tab === "locaties") loadPlaces(true);
+      if (tab === "kalibratie") calData = null;
+      if (tab === "logboek") logData = null;
+      render();
+    };
   }
 
   function bindSeg(root, name, cb) {
@@ -292,7 +381,7 @@
 
   function renderSettings() {
     const s = state.settings;
-    $main.innerHTML = header("Instellingen") + notices() +
+    $main.innerHTML = subHeader("Klokinstellingen", "Ik") + notices() +
       section("Klok", [
         `<div class="cell"><div class="body"><div class="title">Nachtstand</div></div>${sw("night_mode", s.night_mode)}</div>`,
         `<div class="cell"><div class="body"><div class="title">Begint</div></div><input type="time" id="night_start" value="${h(s.night_start)}"></div>`,
@@ -306,15 +395,14 @@
         stepperCell("lost_hours", "Vermist na", Math.round(s.lost_hours), "uur zonder bericht"),
         stepperCell("lost_hours_zone", "In een eigen zone", Math.round(s.lost_hours_zone), "uur zonder bericht"),
         stepperCell("transit_kmh", "Onderweg vanaf", Math.round(s.transit_kmh), "km/u"),
-      ], "Een iPhone die stilstaat, stuurt urenlang niets. Wie thuis, op het werk of in een andere eigen zone stond, blijft daarom langer staan. Wie 3 uur stil is, krijgt van de klok ongemerkt de vraag om zijn locatie te sturen.") +
+      ], "Een iPhone die stilstaat, stuurt soms urenlang niets. Wie thuis, op het werk of in een andere eigen zone stond, blijft daarom langer staan.") +
+      section("Oude locaties", [
+        stepperCell("stale_hours", "Oranje na", Math.round(s.stale_hours), "uur zonder bericht"),
+        stepperCell("stale_red_hours", "Rood na", Math.round(s.stale_red_hours), "uur zonder bericht"),
+      ], "Zo zie je in de app hoe oud een status is. De wijzer zelf verandert hierdoor niet.") +
       section("Wijzers", state.people.map((p) =>
         `<div class="cell person-inset">${avatar(p)}<div class="body"><div class="title">${h(first(p))}</div><div class="sub">Wijzer ${p.hand}</div></div>${sw("hand_" + p.person, p.enabled)}</div>`),
         "Een uitgezette wijzer krijgt nooit meer stroom en mag je fysiek afnemen.") +
-      section("Beheer", [
-        `<button class="cell icon-inset" data-sub="locaties"><span class="tile" style="background:#007aff">${UI.pin}</span><div class="body"><div class="title">Alle locaties</div><div class="sub">Gedeelde plekken en die van elk gezinslid</div></div>${UI.chev}</button>`,
-        `<button class="cell icon-inset" data-sub="iphones"><span class="tile" style="background:#34c759">${UI.phone}</span><div class="body"><div class="title">iPhones koppelen</div><div class="sub">OwnTracks en de gezinsapp instellen</div></div>${UI.chev}</button>`,
-        `<button class="cell icon-inset" data-sub="kalibratie"><span class="tile" style="background:#ff9500">${UI.wrench}</span><div class="body"><div class="title">Kalibratie</div><div class="sub">${state.clock.calibrating ? "Bezig" : "Wijzers precies op hun icoon zetten"}</div></div>${UI.chev}</button>`,
-      ]) +
       section(null, [
         `<button class="cell action" id="reseat">Wijzers opnieuw plaatsen</button>`,
         state.clock.demo ? `<button class="cell action destructive" id="demo_stop">Stop demo</button>`
@@ -331,7 +419,8 @@
       document.getElementById(k).onchange = (e) => setting(k, e.target.value);
     }
     const limits = { lost_hours: [1, 72, "uur zonder bericht", 1], lost_hours_zone: [12, 168, "uur zonder bericht", 6],
-                     transit_kmh: [3, 40, "km/u", 1] };
+                     transit_kmh: [3, 40, "km/u", 1], stale_hours: [1, 48, "uur zonder bericht", 1],
+                     stale_red_hours: [2, 96, "uur zonder bericht", 1] };
     for (const b of $main.querySelectorAll("[data-step]")) b.onclick = () => {
       const k = b.dataset.step, [lo, hi, unit, step] = limits[k];
       const cur = pendingNum[k] ? pendingNum[k].v : Math.round(state.settings[k]);
@@ -347,6 +436,7 @@
         if (!(await send("hand", { person: p.person, enabled: on }, on ? "Wijzer aangezet" : "Wijzer uitgezet"))) render();
       };
     }
+    bindBack("ik");
     document.getElementById("reseat").onclick = () => send("reseat", {}, "Wijzers worden opnieuw geplaatst");
     for (const b of $main.querySelectorAll("[data-sub]")) b.onclick = () => {
       tab = b.dataset.sub; window.scrollTo(0, 0);
@@ -363,7 +453,7 @@
   function renderSystem() {
     const c = state.clock || {}, hl = c.health || {};
     const fresh = state.ts && Date.now() / 1000 - state.ts <= STALE_S;
-    $main.innerHTML = header("Systeem") + notices() +
+    $main.innerHTML = subHeader(isAdmin() ? "Systeem" : "Over deze app", "Ik") + notices() +
       section("Klok", [
         valueCell("Verbinding", connNow()[1]),
         valueCell("Laatste bericht", ago(state.ts), fresh ? "" : "bad"),
@@ -387,6 +477,7 @@
         standalone() ? "" : `<button class="cell action" id="copy">Kopieer koppelcode</button>`,
         `<button class="cell action destructive" id="unlink">Ontkoppel dit toestel</button>`,
       ], "De koppelcode bevat je persoonlijke sleutel. Deel hem nooit.");
+    bindBack("ik");
     const cp = document.getElementById("copy");
     if (cp) cp.onclick = () => copyCode();
     const lan = document.getElementById("lan");
@@ -434,12 +525,15 @@
       `<div class="hero">${avatar(p)}<h2>${h(statusText(p))}</h2><p>${p.enabled ? "Deze iPhone stuurt nog geen locatie." : "Deze wijzer is uitgezet."}</p></div>`]);
     html += section("Info", [
       `<div class="cell"><div class="body"><div class="title">Wijzer</div></div><div class="value">${avatar(p, true)} ${p.hand}</div></div>`,
-      valueCell("Laatste locatie", p.active ? ago(p.last_update) : "—"),
+      p.active && p.stale ? `<div class="cell"><div class="body"><div class="title">Laatste locatie</div></div><div class="value" style="color:${STALE_COLOR[p.stale]}">${h(ago(p.last_update))}</div></div>`
+                          : valueCell("Laatste locatie", p.active ? ago(p.last_update) : "—"),
+      valueCell("OwnTracks", p.active ? modeText(p) + (p.updated ? "" : " · oude instellingen") : "—"),
+      valueCell("Hartslag", p.active && p.heartbeat ? ago(p.heartbeat) : "—"),
       valueCell("Batterij", p.battery != null ? p.battery + "%" : "—"),
       valueCell("Bron", p.override ? "Handmatig" : (p.reason ? p.reason[0].toUpperCase() + p.reason.slice(1) : "—")),
     ]);
     if (canEdit) {
-      html += section("Status aanpassen", statusPicker(sheetPick, "sp")) +
+      html += `<div class="section"><div class="section-h">Status aanpassen</div>${statusPicker(sheetPick, "sp")}</div>` +
         `<div class="section"><div class="section-h">Hoe lang</div>${segmented("sp", sheetPick.hours)}</div>
          <div class="section"><button class="btn" id="spset" ${sheetPick.status ? "" : "disabled"}>Bewaar status</button>
          ${p.override ? `<button class="btn plain" id="spauto">Terug naar automatisch</button>` : ""}</div>`;
@@ -841,7 +935,7 @@
     const sp = sheetPlace, z = sp.base;
     const deflt = z.default || (z.own_label ? null : z.mine);
     let html = `<div class="grabber"></div><div class="sheet-bar"><span style="min-width:60px"></span><b>${h(z.name)}</b><button id="ldone">Klaar</button></div><div class="sheet-body">`;
-    html += section(null, [`<div class="hero"><span class="big-ico" style="background:${TINT[z.mine] || "#8e8e93"}">${F.iconSvg(z.mine)}</span><h2>${h(z.name)}</h2><p>Gedeelde plek · ${radiusText(z.radius)}</p></div>`]);
+    html += section(null, [`<div class="hero">${z.mine ? tile(z.mine, 64) : `<span class="sym g-place" style="width:64px;height:64px"></span>`}<h2>${h(z.name)}</h2><p>Gedeelde plek · ${radiusText(z.radius)}</p></div>`]);
     html += section("Wat is deze plek voor jou?",
       [`<button class="cell" data-lst="auto"><div class="body"><div class="title">Standaard${deflt ? " (" + F.LABELS[deflt] + ")" : ""}</div></div>${sp.pick === "auto" ? UI.check : ""}</button>`]
         .concat(MEMBER_LABELS.map((s) => `<button class="cell icon-inset" data-lst="${s}">${tile(s)}<div class="body"><div class="title">${F.LABELS[s]}</div></div>${sp.pick === s ? UI.check : ""}</button>`)),
@@ -865,10 +959,10 @@
   const calPending = {};
   function subHeader(title, back) {
     $navTitle.textContent = title;
-    return `<button class="back" id="back">${UI.chev}<span>${h(back || "Instellingen")}</span></button>` + header(title);
+    return `<button class="back" id="back">${UI.chev}<span>${h(back || "Ik")}</span></button>` + header(title);
   }
   function bindBack(to) {
-    document.getElementById("back").onclick = () => { tab = to || "instellingen"; window.scrollTo(0, 0); render(); };
+    document.getElementById("back").onclick = () => { tab = to || "ik"; window.scrollTo(0, 0); render(); };
   }
   function loading(text) {
     return section(null, [`<div class="cell"><div class="body"><div class="title" style="color:var(--label2)">${h(text || "Laden…")}</div></div></div>`]);
@@ -908,11 +1002,11 @@
       const last = calData && calData.last_auto;
       const lastCell = last && !last.undone ? [`<div class="cell"><div class="body"><div class="title">Laatste automatische kalibratie</div><div class="sub">${h(when(last.at))}${last.before != null ? " · " + fmtDeg(last.before) + " → " + fmtDeg(last.after) : ""}</div></div></div>`,
         `<button class="cell action" id="calundo" style="color:var(--red)">Terugzetten naar vóór die kalibratie</button>`] : [];
-      $main.innerHTML = html + section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#34c759">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Automatisch met de camera</div><div class="sub">Zet je iPhone stil voor de klok (tegen iets aan of op een statief), met de hele klok in beeld. Staat de contour 3 seconden stil, dan start alles vanzelf. Duurt ongeveer 10 minuten; je hoeft niets te doen.</div></div></div>`].concat(lastCell),
+      $main.innerHTML = html + section(null, [`<div class="cell notice icon-inset"><span class="tile">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Automatisch met de camera</div><div class="sub">Zet je iPhone stil voor de klok (tegen iets aan of op een statief), met de hele klok in beeld. Staat de contour 3 seconden stil, dan start alles vanzelf. Duurt ongeveer 10 minuten; je hoeft niets te doen.</div></div></div>`].concat(lastCell),
         camOk ? "Alleen bewaard als het beter is dan voordien. Valt je iPhone weg, dan zet de klok zelf de oude kalibratie terug."
               : "De camera werkt alleen in de online app (niet in de thuis-wifi-versie).") +
         `<div class="section"><button class="btn" id="calauto" ${camOk ? "" : "disabled"}>Automatisch kalibreren</button></div>` +
-        section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#ff9500">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Zelf bijstellen</div><div class="sub">In de kalibratiemodus volgen de wijzers hun status niet. Je stapt zelf door 14 stops en zet elke wijzer precies op zijn icoon.</div></div></div>`],
+        section(null, [`<div class="cell notice icon-inset"><span class="tile">${UI.wrench}</span><div class="body" style="padding:0"><div class="title">Zelf bijstellen</div><div class="sub">In de kalibratiemodus volgen de wijzers hun status niet. Je stapt zelf door 14 stops en zet elke wijzer precies op zijn icoon.</div></div></div>`],
         "Bij het starten maakt de klok eerst een back-up van de kalibratie.") +
         `<div class="section"><button class="btn gray" id="calstart">Kalibratiemodus starten</button></div>`;
       bindBack();
@@ -970,7 +1064,7 @@
   function renderPhones() {
     $main.innerHTML = subHeader("iPhones koppelen") + notices() +
       section(null, state.people.map((p) => `<button class="cell person-inset" data-phone="${h(p.person)}">${avatar(p)}
-        <div class="body"><div class="title">${h(first(p))}</div><div class="sub">${p.active ? "Laatste locatie " + ago(p.last_update) : "Nog niet gekoppeld"}</div></div>${UI.chev}</button>`),
+        <div class="body"><div class="title">${h(first(p))}</div><div class="sub">${p.active ? (p.updated ? "Bijgewerkt · " : "Nog niet bijgewerkt · ") + ago(p.last_update) + (p.heartbeat ? " · hartslag " + ago(p.heartbeat) : "") : "Nog niet gekoppeld"}</div></div>${UI.chev}</button>`),
         "Kies een persoon en laat die met de camera van zijn of haar iPhone de codes scannen.");
     bindBack();
     for (const b of $main.querySelectorAll("[data-phone]")) b.onclick = () => openPhone(b.dataset.phone);
@@ -997,12 +1091,12 @@
       html += loading("Koppellinks ophalen…");
     } else {
       const step = (n, title, sub, link, share) => section(null, [
-        `<div class="cell notice icon-inset"><span class="tile" style="background:var(--tint);font-weight:700;font-size:15px">${n}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">${title}</div><div class="sub">${sub}</div></div></div>`,
+        `<div class="cell notice icon-inset"><span class="tile" style="font-weight:700;font-size:15px">${n}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">${title}</div><div class="sub">${sub}</div></div></div>`,
         `<div class="qr">${qrSvg(link)}</div>`,
         `<button class="cell action" data-share="${share}">Deel via AirDrop</button>`]);
       html += step(1, "OwnTracks", "Installeer OwnTracks uit de App Store en open het één keer. Scan dan deze code met de camera en kies Open in OwnTracks.", L.owntracks, "owntracks");
       if (L.app) html += step(2, "Gezinsapp", "Scan deze code, tik Kopieer koppelcode, en zet de pagina via Deel ▸ Zet op beginscherm. Open de app en tik Plak koppelcode.", L.app, "app");
-      html += section(null, [`<div class="cell notice icon-inset"><span class="tile" style="background:#ff3b30">${UI.lock}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">Geheim</div><div class="sub">Deze codes bevatten het wachtwoord en de sleutel van ${h(p ? first(p) : "")}. Geen screenshot maken en niet doorsturen.</div></div></div>`],
+      html += section(null, [`<div class="cell notice icon-inset"><span class="tile red">${UI.lock}</span><div class="body" style="padding:0"><div class="title" style="font-weight:600">Geheim</div><div class="sub">Deze codes bevatten het wachtwoord en de sleutel van ${h(p ? first(p) : "")}. Geen screenshot maken en niet doorsturen.</div></div></div>`],
         "Daarna in Instellingen ▸ OwnTracks: Locatie op Altijd, Nauwkeurige locatie en Ververs op achtergrond aan. De klok stuurt de locaties vanzelf zodra de iPhone zich meldt.");
     }
     $sheet.innerHTML = html + "</div>";
